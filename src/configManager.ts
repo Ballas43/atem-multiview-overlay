@@ -37,7 +37,7 @@ class ConfigManager {
     const configPath = getConfigFilePath();
     try {
       if (fs.existsSync(configPath)) {
-        const raw = fs.readFileSync(configPath, 'utf-8');
+        const raw = fs.readFileSync(configPath, 'utf-8').replace(/^\uFEFF/, '');
         const parsed = JSON.parse(raw);
         const merged: AppConfig = { ...DEFAULT_CONFIG, ...parsed };
         return merged;

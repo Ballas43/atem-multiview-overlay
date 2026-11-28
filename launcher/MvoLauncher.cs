@@ -523,21 +523,32 @@ namespace MvoLauncher
             return 3000;
         }
 
+        private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
+
         private void WriteConfiguredPort(int port)
         {
             try
             {
                 if (File.Exists(_configPath))
                 {
-                    string json = File.ReadAllText(_configPath, Encoding.UTF8);
+                    string json = File.ReadAllText(_configPath, Utf8NoBom).TrimStart('\uFEFF');
                     if (Regex.IsMatch(json, "\"port\"\\s*:\\s*\\d+"))
                     {
                         json = Regex.Replace(json, "\"port\"\\s*:\\s*\\d+", "\"port\": " + port);
-                        File.WriteAllText(_configPath, json, Encoding.UTF8);
+                        File.WriteAllText(_configPath, json, Utf8NoBom);
+                        return;
+                    }
+                    int lastBrace = json.LastIndexOf('}');
+                    if (lastBrace > 0)
+                    {
+                        string before = json.Substring(0, lastBrace).TrimEnd();
+                        string comma = before.EndsWith("{") ? "" : ",";
+                        string updated = before + comma + "\n  \"port\": " + port + "\n}\n";
+                        File.WriteAllText(_configPath, updated, Utf8NoBom);
                         return;
                     }
                 }
-                File.WriteAllText(_configPath, "{\n  \"port\": " + port + "\n}\n", Encoding.UTF8);
+                File.WriteAllText(_configPath, "{\n  \"port\": " + port + "\n}\n", Utf8NoBom);
             }
             catch { }
         }
@@ -1059,7 +1070,7 @@ namespace MvoLauncher
             proc.OutputDataReceived += (s, e) => { };
             proc.ErrorDataReceived += (s, e) =>
             {
-                if (string.IsNullOrEmpty(e.Data)) return;
+                if (string.IsNullOrEmpty(e.Data) || !_isStarting) return;
                 if (e.Data.Contains("EADDRINUSE"))
                 {
                     _lastError = "Port " + _currentPort + " is already in use.";
@@ -1111,7 +1122,11 @@ namespace MvoLauncher
 
             _isStarting = false;
             _isRunning = !proc.HasExited && ready;
-            if (!_isRunning && string.IsNullOrEmpty(_lastError))
+            if (_isRunning)
+            {
+                _lastError = "";
+            }
+            else if (string.IsNullOrEmpty(_lastError))
             {
                 _lastError = "Server failed to start on port " + _currentPort + ".";
             }
