@@ -2,7 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import { AppConfig } from './types';
 
-const CONFIG_FILE_PATH = path.join(process.cwd(), 'config.json');
+function getConfigFilePath(): string {
+  const dir = process.env.MVO_CONFIG_DIR || process.cwd();
+  return path.join(dir, 'config.json');
+}
 
 export const DEFAULT_CONFIG: AppConfig = {
   atemIp: '192.168.10.240',
@@ -31,9 +34,10 @@ class ConfigManager {
   }
 
   private loadConfig(): AppConfig {
+    const configPath = getConfigFilePath();
     try {
-      if (fs.existsSync(CONFIG_FILE_PATH)) {
-        const raw = fs.readFileSync(CONFIG_FILE_PATH, 'utf-8');
+      if (fs.existsSync(configPath)) {
+        const raw = fs.readFileSync(configPath, 'utf-8');
         const parsed = JSON.parse(raw);
         const merged: AppConfig = { ...DEFAULT_CONFIG, ...parsed };
         return merged;
@@ -47,8 +51,13 @@ class ConfigManager {
   }
 
   private saveToFile(cfg: AppConfig): void {
+    const configPath = getConfigFilePath();
     try {
-      fs.writeFileSync(CONFIG_FILE_PATH, JSON.stringify(cfg, null, 2), 'utf-8');
+      const dir = path.dirname(configPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(configPath, JSON.stringify(cfg, null, 2), 'utf-8');
     } catch (err) {
       console.error('[ConfigManager] Failed to write config.json:', err);
     }

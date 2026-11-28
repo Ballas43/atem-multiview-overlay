@@ -5,6 +5,7 @@
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
+    "build:exe": "node scripts/build-portable.js",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts"
   },

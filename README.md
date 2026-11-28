@@ -11,6 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D18.0.0-green.svg" alt="Node.js Version" /></a>
+  <img src="https://img.shields.io/badge/Windows-Portable%20.exe-0078d4.svg" alt="Windows Portable EXE" />
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178c6.svg" alt="TypeScript" /></a>
   <img src="https://img.shields.io/badge/Latency-%3C16ms%20(Local%20WS)-06b6d4.svg" alt="WebSocket Latency" />
   <img src="https://img.shields.io/badge/ATEM%20Protocol-UDP%20Direct-emerald.svg" alt="ATEM Protocol" />
@@ -100,6 +101,12 @@ However, disabling Multiview borders and labels leaves the switcher operator and
 * **Auto Light / Dark Theme Engine**: Studio-grade dark theme (inspired by broadcast master control interfaces) with a 3-state switcher (`Auto (OS)`, `Dark`, `Light`) that synchronizes with your operating system preference.
 * **Offline Simulation Mode**: Comprehensive switcher simulator allowing broadcast engineers to pre-visualize layouts, test camera cuts, and verify keying without physical ATEM hardware connected.
 
+### Portable Windows Launcher (Zero-Install `.exe`)
+* **Single-File Portable Executable**: Built by pairing a lightweight native Windows Forms launcher with a compressed Node.js Single Executable Application (SEA) — no Electron/Chromium bloat and no Node.js installation required on fresh Windows 10/11 PCs.
+* **Companion-Style Tray & Status GUI**: Shows live server status, ATEM connection status, LAN IP, one-click **Launch Control Panel**, **Copy / Open** shortcuts for `/out` and `/key`, inline port changer, **Start / Stop Server**, and **Hide to System Tray** (closing the window minimizes to the tray to prevent accidental mid-show shutdowns).
+* **Live Windows Theme Sync**: Automatically matches your Windows Light or Dark app theme (`AppsUseLightTheme`) and updates live when you switch Windows themes.
+* **Portable Config & Clean Process Lifecycle**: Stores `config.json` right beside the `.exe` and uses a Windows Job Object so quitting the launcher always cleanly stops the embedded server.
+
 ---
 
 ## Directory Structure
@@ -113,6 +120,10 @@ mv_injector/
 ├── README.md                       # Project documentation
 ├── docs/
 │   └── screenshots/                # Application & interface preview captures
+├── launcher/
+│   └── MvoLauncher.cs              # Native Windows Companion-style GUI & system tray launcher
+├── scripts/
+│   └── build-portable.js           # Node.js SEA + native WinForms portable .exe build script
 ├── src/
 │   ├── server.ts                   # Express & Socket.io server entry point
 │   ├── atemManager.ts              # ATEM connection manager & state parser
@@ -138,17 +149,33 @@ mv_injector/
 
 ## Installation & Quick Start
 
-### 1. Requirements
-* **Node.js**: v18.0.0+ LTS (Node.js v20+ recommended)
+### Option A: Portable Windows Executable (Recommended for Operators)
+No Node.js, terminal commands, or installer required — ready to double-click on a fresh Windows 10/11 machine:
+1. Build (or download) `release/ATEM-Multiview-Overlay.exe`.
+2. Double-click `ATEM-Multiview-Overlay.exe` — the lightweight launcher opens, starts the server automatically, and adds an **MVO** icon to your Windows system tray.
+3. Click **Launch Control Panel** to open the dashboard in your browser, or use **Copy / Open** for `/out` and `/key`.
+4. Close the window or click **Hide to Tray** to keep it running quietly in the background; right-click the tray icon anytime to reopen, stop/start the server, or quit.
+
+To build the portable `.exe` from source on Windows (requires Node.js v24+ with `--build-sea` support):
+```powershell
+npm install
+npm run build:exe
+```
+This outputs the standalone portable executable to `release/ATEM-Multiview-Overlay.exe`.
+
+### Option B: Run from Source (Node.js)
+
+#### 1. Requirements
+* **Node.js**: v18.0.0+ LTS (Node.js v20+ recommended; v24+ for `build:exe`)
 * **Package Manager**: npm or pnpm
 * **Network**: Direct Ethernet/LAN access to your Blackmagic ATEM switcher (UDP port 9910)
 
-### 2. Install Dependencies
+#### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Build & Run
+#### 3. Build & Run
 To run in development mode with live file watching:
 ```bash
 npm run dev

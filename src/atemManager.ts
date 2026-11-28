@@ -121,7 +121,7 @@ export class AtemManager extends EventEmitter {
     this.broadcastState();
 
     try {
-      this.atem = new Atem();
+      this.atem = new Atem({ disableMultithreaded: true });
 
       this.atem.on('connected', () => {
         console.log(`[AtemManager] Connected to ATEM at ${this.currentIp}`);
@@ -654,6 +654,23 @@ export class AtemManager extends EventEmitter {
   public broadcastState(): void {
     const payload = this.getStatePayload();
     this.emit('stateUpdate', payload);
+  }
+
+  public stop(): void {
+    if (this.stateThrottleTimer) {
+      clearTimeout(this.stateThrottleTimer);
+      this.stateThrottleTimer = null;
+    }
+    if (this.atem) {
+      try {
+        this.atem.disconnect();
+        this.atem.removeAllListeners();
+      } catch (err) {
+        console.warn('[AtemManager] Error while stopping ATEM instance:', err);
+      }
+      this.atem = null;
+    }
+    this.isAtemConnected = false;
   }
 }
 
