@@ -17,8 +17,8 @@
     "broadcast",
     "tally"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "Ballas43",
+  "license": "MIT",
   "dependencies": {
     "atem-connection": "^3.10.3",
     "express": "^4.21.2",

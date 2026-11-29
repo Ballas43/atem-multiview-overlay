@@ -19,7 +19,9 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ATEM Multiview Overlay (MVO)")]
 [assembly: AssemblyDescription("Portable Broadcast Overlay Server for Blackmagic ATEM Switchers")]
+[assembly: AssemblyCompany("Ballas43")]
 [assembly: AssemblyProduct("ATEM Multiview Overlay (MVO)")]
+[assembly: AssemblyCopyright("Copyright © Ballas43")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
